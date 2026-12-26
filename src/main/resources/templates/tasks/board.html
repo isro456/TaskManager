@@ -1,354 +1,336 @@
-
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171b2e">
+    <meta name="description" content="Личное пространство для планирования и управления задачами.">
+    <title>taskflow — Мои задачи</title>
 
-    <title>Task Manager</title>
-
-    <link
-            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-            rel="stylesheet"
-    >
-
-    <style>
-        body {
-            background-color: #111827;
-            color: #f9fafb;
-            min-height: 100vh;
-        }
-
-        .navbar {
-            background-color: #1f2937;
-        }
-
-        .board-column {
-            background-color: #1f2937;
-            border: 1px solid #374151;
-            border-radius: 12px;
-            min-height: 400px;
-            padding: 16px;
-        }
-
-        .task-card {
-            background-color: #374151;
-            border: 1px solid #4b5563;
-            border-radius: 10px;
-            color: #f9fafb;
-            transition: all 0.2s ease-in-out;
-            cursor: pointer;
-        }
-
-        .task-card:hover {
-            background-color: #4b5563;
-            border-color: #6b7280;
-            transform: translateY(-2px);
-        }
-
-        .task-description {
-            color: #d1d5db;
-        }
-
-        .btn-custom {
-            background-color: #6366f1;
-            border-color: #6366f1;
-            color: #ffffff;
-        }
-
-        .btn-custom:hover {
-            background-color: #4f46e5;
-            border-color: #4f46e5;
-            color: #ffffff;
-        }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
-
 <body>
 
-<nav class="navbar navbar-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="/tasks">
-            Task Manager
+<nav class="app-navbar">
+    <div class="navbar-inner">
+        <a class="app-brand" href="/tasks" aria-label="taskflow — главная">
+            <span class="brand-mark"><i class="bi bi-check2-square"></i></span>
+            <span class="brand-name">taskflow</span>
         </a>
-
-        <span class="text-secondary">
-            Мой рабочий стол
-        </span>
+        <div class="nav-context">
+            <span>Рабочее пространство</span>
+            <span class="separator">/</span>
+            <strong>Мои задачи</strong>
+        </div>
     </div>
 </nav>
 
-<main class="container">
-
-    <!-- Заголовок -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="h2 fw-bold">Мои задачи</h1>
-            <p class="text-secondary mb-0">
-                Управляй своими делами в одном месте
-            </p>
+<main class="app-main" th:with="totalTasks=${todoCount + inProgressCount + doneCount}">
+    <section class="hero-panel">
+        <div class="hero-copy">
+            <div class="page-kicker">ТВОЁ ПРОСТРАНСТВО ДЛЯ ДЕЛ</div>
+            <h1 class="hero-title">Порядок начинается<br>с одной задачи.</h1>
+            <p class="hero-subtitle">Собирай планы в одном месте, следи за прогрессом и спокойно двигайся к результату.</p>
         </div>
-
-        <a href="/tasks/new" class="btn btn-custom">
-            + Новая задача
+        <a href="/tasks/new" class="hero-action">
+            <i class="bi bi-plus-lg"></i>
+            Создать задачу
         </a>
+        <div class="hero-orbit hero-orbit-one" aria-hidden="true"></div>
+        <div class="hero-orbit hero-orbit-two" aria-hidden="true"></div>
+    </section>
+
+    <section class="stats-grid" aria-label="Общая статистика задач">
+        <article class="stat-card">
+            <div class="stat-icon todo"><i class="bi bi-inbox"></i></div>
+            <div class="stat-copy">
+                <span class="stat-value" th:text="${todoCount}">0</span>
+                <span class="stat-label">К выполнению</span>
+            </div>
+            <span class="stat-side-note">Запланировано</span>
+        </article>
+        <article class="stat-card">
+            <div class="stat-icon progress"><i class="bi bi-hourglass-split"></i></div>
+            <div class="stat-copy">
+                <span class="stat-value" th:text="${inProgressCount}">0</span>
+                <span class="stat-label">В процессе</span>
+            </div>
+            <span class="stat-side-note">В работе</span>
+        </article>
+        <article class="stat-card">
+            <div class="stat-icon done"><i class="bi bi-check2-circle"></i></div>
+            <div class="stat-copy">
+                <span class="stat-value" th:text="${doneCount}">0</span>
+                <span class="stat-label">Выполнено</span>
+            </div>
+            <span class="stat-side-note">Готово</span>
+        </article>
+    </section>
+
+    <section class="progress-panel" aria-label="Общий прогресс">
+        <div class="progress-topline">
+            <div>
+                <span class="section-eyebrow">ТВОЙ РИТМ</span>
+                <h2 class="progress-title">Всё движется вперёд</h2>
+            </div>
+            <div class="progress-summary">
+                <strong th:text="${doneCount + ' / ' + totalTasks}">0 / 0</strong>
+                <span>задач выполнено</span>
+            </div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Доля выполненных задач"
+             th:attr="aria-valuenow=${totalTasks == 0 ? 0 : (doneCount * 100 / totalTasks)}, aria-valuemax=100">
+            <div class="progress-fill"
+                 th:style="|width: ${totalTasks == 0 ? 0 : (doneCount * 100 / totalTasks)}%|"
+        </div>
+        </div>
+        <div class="progress-bottomline">
+            <span>Каждая завершённая задача — ещё один шаг.</span>
+            <strong th:text="${totalTasks == 0 ? 'Пока без задач' : (doneCount * 100 / totalTasks) + '% готово'}">0% готово</strong>
+        </div>
+    </section>
+
+    <section class="filter-panel">
+        <div class="filter-panel-head">
+            <h2 class="filter-heading"><i class="bi bi-sliders2"></i> Найти нужное</h2>
+            <span class="filter-caption">Настрой отображение своей доски</span>
+        </div>
+        <form action="/tasks" method="get">
+            <div class="filter-grid">
+                <div class="filter-field search-field">
+                    <label for="title" class="form-label">Поиск</label>
+                    <div class="input-with-icon">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="text" class="form-control" id="title" name="title"
+                               placeholder="Название задачи..." th:value="${selectedTitle}">
+                    </div>
+                </div>
+                <div class="filter-field">
+                    <label for="status" class="form-label">Статус</label>
+                    <select name="status" id="status" class="form-select">
+                        <option value="" th:selected="${selectedStatus == null}">Все статусы</option>
+                        <option value="TODO" th:selected="${selectedStatus != null and selectedStatus.name() == 'TODO'}">К выполнению</option>
+                        <option value="IN_PROGRESS" th:selected="${selectedStatus != null and selectedStatus.name() == 'IN_PROGRESS'}">В процессе</option>
+                        <option value="DONE" th:selected="${selectedStatus != null and selectedStatus.name() == 'DONE'}">Выполнено</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="priority" class="form-label">Приоритет</label>
+                    <select name="priority" id="priority" class="form-select">
+                        <option value="" th:selected="${selectedPriority == null}">Любой</option>
+                        <option value="LOW" th:selected="${selectedPriority != null and selectedPriority.name() == 'LOW'}">Низкий</option>
+                        <option value="MEDIUM" th:selected="${selectedPriority != null and selectedPriority.name() == 'MEDIUM'}">Средний</option>
+                        <option value="HIGH" th:selected="${selectedPriority != null and selectedPriority.name() == 'HIGH'}">Высокий</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="sort" class="form-label">Сортировка</label>
+                    <select name="sort" id="sort" class="form-select">
+                        <option value="newest" th:selected="${selectedSort == 'newest'}">Сначала новые</option>
+                        <option value="oldest" th:selected="${selectedSort == 'oldest'}">Сначала старые</option>
+                        <option value="dueSoon" th:selected="${selectedSort == 'dueSoon'}">Ближайший срок</option>
+                        <option value="dueLate" th:selected="${selectedSort == 'dueLate'}">Дальний срок</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn-primary-app filter-submit">
+                        <i class="bi bi-search"></i> Найти
+                    </button>
+                    <a href="/tasks" class="btn-icon-quiet" title="Сбросить фильтры" aria-label="Сбросить фильтры">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+
+        <div class="active-filters" th:if="${(selectedTitle != null and !#strings.isEmpty(selectedTitle)) or selectedStatus != null or selectedPriority != null}">
+            <span class="active-filters-label">Активно:</span>
+            <span class="filter-chip" th:if="${selectedTitle != null and !#strings.isEmpty(selectedTitle)}">
+                <i class="bi bi-search"></i><span th:text="${selectedTitle}">Поиск</span>
+            </span>
+            <span class="filter-chip" th:if="${selectedStatus != null}"
+                  th:text="${selectedStatus.name() == 'TODO' ? 'Статус: К выполнению' : (selectedStatus.name() == 'IN_PROGRESS' ? 'Статус: В процессе' : 'Статус: Выполнено')}">Статус</span>
+            <span class="filter-chip" th:if="${selectedPriority != null}"
+                  th:text="${selectedPriority.name() == 'HIGH' ? 'Приоритет: Высокий' : (selectedPriority.name() == 'MEDIUM' ? 'Приоритет: Средний' : 'Приоритет: Низкий')}">Приоритет</span>
+        </div>
+    </section>
+
+    <div class="board-heading">
+        <div>
+            <span class="section-eyebrow">ТВОИ ПЛАНЫ</span>
+            <h2>Доска задач</h2>
+            <p>Твой прогресс — от идеи до результата.</p>
+        </div>
+        <span class="board-result-count" th:text="${#lists.size(tasks) + ' задач'}">0 задач</span>
     </div>
 
-    <!-- Поиск, фильтрация и сортировка -->
-    <form action="/tasks" method="get" class="mb-4">
-
-        <div class="row g-3 align-items-end">
-
-            <!-- Поиск по названию -->
-            <div class="col-12 col-lg-4">
-                <label for="title" class="form-label">
-                    Поиск по названию
-                </label>
-
-                <input
-                        type="text"
-                        class="form-control"
-                        id="title"
-                        name="title"
-                        placeholder="Введите название задачи..."
-                        th:value="${selectedTitle}"
-                >
-            </div>
-
-            <!-- Статус -->
-            <div class="col-12 col-md-6 col-lg-2">
-                <label for="status" class="form-label">
-                    Статус
-                </label>
-
-                <select name="status" id="status" class="form-select">
-
-                    <option value=""
-                            th:selected="${selectedStatus == null}">
-                        Все статусы
-                    </option>
-
-                    <option value="TODO"
-                            th:selected="${selectedStatus != null and selectedStatus.name() == 'TODO'}">
-                        К выполнению
-                    </option>
-
-                    <option value="IN_PROGRESS"
-                            th:selected="${selectedStatus != null and selectedStatus.name() == 'IN_PROGRESS'}">
-                        В процессе
-                    </option>
-
-                    <option value="DONE"
-                            th:selected="${selectedStatus != null and selectedStatus.name() == 'DONE'}">
-                        Выполнено
-                    </option>
-
-                </select>
-            </div>
-
-            <!-- Приоритет -->
-            <div class="col-12 col-md-6 col-lg-2">
-                <label for="priority" class="form-label">
-                    Приоритет
-                </label>
-
-                <select name="priority" id="priority" class="form-select">
-
-                    <option value=""
-                            th:selected="${selectedPriority == null}">
-                        Все приоритеты
-                    </option>
-
-                    <option value="LOW"
-                            th:selected="${selectedPriority != null and selectedPriority.name() == 'LOW'}">
-                        Низкий
-                    </option>
-
-                    <option value="MEDIUM"
-                            th:selected="${selectedPriority != null and selectedPriority.name() == 'MEDIUM'}">
-                        Средний
-                    </option>
-
-                    <option value="HIGH"
-                            th:selected="${selectedPriority != null and selectedPriority.name() == 'HIGH'}">
-                        Высокий
-                    </option>
-
-                </select>
-            </div>
-
-            <!-- Сортировка -->
-            <div class="col-12 col-md-6 col-lg-2">
-                <label for="sort" class="form-label">
-                    Сортировка
-                </label>
-
-                <select name="sort" id="sort" class="form-select">
-
-                    <option value="newest"
-                            th:selected="${selectedSort == 'newest'}">
-                        Сначала новые
-                    </option>
-
-                    <option value="oldest"
-                            th:selected="${selectedSort == 'oldest'}">
-                        Сначала старые
-                    </option>
-
-                    <option value="dueSoon"
-                            th:selected="${selectedSort == 'dueSoon'}">
-                        Ближайший дедлайн
-                    </option>
-
-                    <option value="dueLate"
-                            th:selected="${selectedSort == 'dueLate'}">
-                        Дальний дедлайн
-                    </option>
-
-                </select>
-            </div>
-
-            <!-- Кнопки -->
-            <div class="col-12 col-md-6 col-lg-2">
-
-                <button type="submit" class="btn btn-custom">
-                    Применить
-                </button>
-
-                <a href="/tasks" class="btn btn-outline-secondary">
-                    Сбросить
-                </a>
-
-            </div>
-
-        </div>
-    </form>
-
-    <!-- Kanban-доска -->
-    <div class="row g-3">
-
+    <section class="board-grid" aria-label="Канбан-доска" th:if="${!#lists.isEmpty(tasks)}">
         <!-- TODO -->
-        <div class="col-12 col-md-4"
-             th:if="${selectedStatus == null or selectedStatus.name() == 'TODO'}">
+        <div class="board-column-wrap" th:if="${selectedStatus == null or selectedStatus.name() == 'TODO'}">
+            <section class="board-column column-todo">
+                <header class="column-head">
+                    <div class="column-title-wrap">
+                        <span class="column-dot todo"></span>
+                        <div>
+                            <h3 class="column-title">К выполнению</h3>
+                            <span class="column-subtitle">Следующие шаги</span>
+                        </div>
+                    </div>
+                    <span class="column-count" th:text="${#lists.size(tasks.?[status.name() == 'TODO'])}">0</span>
+                </header>
 
-            <section class="board-column">
-
-                <h2 class="h5 mb-3">
-                    К выполнению
-                    <span class="badge text-bg-secondary"
-                          th:text="${todoCount}">
-                        0
-                    </span>
-                </h2>
-
-                <a class="task-card d-block p-3 mb-3 text-decoration-none"
-                   th:each="task : ${tasks}"
+                <a class="task-card" th:each="task : ${tasks}"
                    th:if="${task.status.name() == 'TODO'}"
                    th:href="@{/tasks/{id}/edit(id=${task.id})}">
-
-                    <h3 class="h6 fw-bold"
-                        th:text="${task.title}">
-                        Название задачи
-                    </h3>
-
-                    <p class="task-description small mb-3"
-                       th:text="${task.description}">
-                        Описание задачи
-                    </p>
-
-                    <span class="badge text-bg-danger"
-                          th:text="${task.priority}">
-                        HIGH
-                    </span>
-
+                    <div class="task-card-top">
+                        <span class="task-priority"
+                              th:classappend="${task.priority.name() == 'HIGH'} ? ' priority-high' : (${task.priority.name() == 'MEDIUM'} ? ' priority-medium' : ' priority-low')"
+                              th:text="${task.priority.name() == 'HIGH' ? 'Высокий приоритет' : (task.priority.name() == 'MEDIUM' ? 'Средний приоритет' : 'Низкий приоритет')}">Средний приоритет</span>
+                        <span class="task-id" th:text="${'#' + task.id}">#1</span>
+                    </div>
+                    <h4 class="task-card-title" th:text="${task.title}">Название задачи</h4>
+                    <p class="task-description" th:if="${task.description != null and !#strings.isEmpty(task.description)}"
+                       th:text="${task.description}">Описание задачи</p>
+                    <div class="task-card-footer">
+                        <span class="task-deadline" th:if="${task.dueDate != null}"
+                              data-deadline th:attr="data-due-date=${task.dueDate}, data-task-done=${task.status.name() == 'DONE'}"
+                              th:title="${'Срок: ' + task.dueDate}">
+                            <i class="bi bi-calendar3"></i><span class="deadline-label" th:text="${task.dueDate}">2026-12-31</span>
+                        </span>
+                        <span class="task-deadline no-deadline" th:unless="${task.dueDate != null}">
+                            <i class="bi bi-calendar3"></i>Без срока
+                        </span>
+                        <span class="task-open">Открыть <i class="bi bi-arrow-up-right"></i></span>
+                    </div>
                 </a>
 
+                <div class="column-empty" th:if="${#lists.isEmpty(tasks.?[status.name() == 'TODO'])}">
+                    <span class="column-empty-icon"><i class="bi bi-inbox"></i></span>
+                    <strong>Здесь пока пусто</strong>
+                    <span>Новые задачи появятся в этой колонке.</span>
+                </div>
             </section>
         </div>
 
         <!-- IN PROGRESS -->
-        <div class="col-12 col-md-4"
-             th:if="${selectedStatus == null or selectedStatus.name() == 'IN_PROGRESS'}">
+        <div class="board-column-wrap" th:if="${selectedStatus == null or selectedStatus.name() == 'IN_PROGRESS'}">
+            <section class="board-column column-progress">
+                <header class="column-head">
+                    <div class="column-title-wrap">
+                        <span class="column-dot progress"></span>
+                        <div>
+                            <h3 class="column-title">В процессе</h3>
+                            <span class="column-subtitle">Сейчас в работе</span>
+                        </div>
+                    </div>
+                    <span class="column-count" th:text="${#lists.size(tasks.?[status.name() == 'IN_PROGRESS'])}">0</span>
+                </header>
 
-            <section class="board-column">
-
-                <h2 class="h5 mb-3">
-                    В процессе
-                    <span class="badge text-bg-primary"
-                          th:text="${inProgressCount}">
-                        0
-                    </span>
-                </h2>
-
-                <a class="task-card d-block p-3 mb-3 text-decoration-none"
-                   th:each="task : ${tasks}"
+                <a class="task-card" th:each="task : ${tasks}"
                    th:if="${task.status.name() == 'IN_PROGRESS'}"
                    th:href="@{/tasks/{id}/edit(id=${task.id})}">
-
-                    <h3 class="h6 fw-bold"
-                        th:text="${task.title}">
-                        Название задачи
-                    </h3>
-
-                    <p class="task-description small mb-3"
-                       th:text="${task.description}">
-                        Описание задачи
-                    </p>
-
-                    <span class="badge text-bg-danger"
-                          th:text="${task.priority}">
-                        HIGH
-                    </span>
-
+                    <div class="task-card-top">
+                        <span class="task-priority"
+                              th:classappend="${task.priority.name() == 'HIGH'} ? ' priority-high' : (${task.priority.name() == 'MEDIUM'} ? ' priority-medium' : ' priority-low')"
+                              th:text="${task.priority.name() == 'HIGH' ? 'Высокий приоритет' : (task.priority.name() == 'MEDIUM' ? 'Средний приоритет' : 'Низкий приоритет')}">Средний приоритет</span>
+                        <span class="task-id" th:text="${'#' + task.id}">#1</span>
+                    </div>
+                    <h4 class="task-card-title" th:text="${task.title}">Название задачи</h4>
+                    <p class="task-description" th:if="${task.description != null and !#strings.isEmpty(task.description)}"
+                       th:text="${task.description}">Описание задачи</p>
+                    <div class="task-card-footer">
+                        <span class="task-deadline" th:if="${task.dueDate != null}"
+                              data-deadline th:attr="data-due-date=${task.dueDate}, data-task-done=${task.status.name() == 'DONE'}"
+                              th:title="${'Срок: ' + task.dueDate}">
+                            <i class="bi bi-calendar3"></i><span class="deadline-label" th:text="${task.dueDate}">2026-12-31</span>
+                        </span>
+                        <span class="task-deadline no-deadline" th:unless="${task.dueDate != null}">
+                            <i class="bi bi-calendar3"></i>Без срока
+                        </span>
+                        <span class="task-open">Открыть <i class="bi bi-arrow-up-right"></i></span>
+                    </div>
                 </a>
 
+                <div class="column-empty" th:if="${#lists.isEmpty(tasks.?[status.name() == 'IN_PROGRESS'])}">
+                    <span class="column-empty-icon"><i class="bi bi-hourglass-split"></i></span>
+                    <strong>Пока ничего не в работе</strong>
+                    <span>Перемести сюда задачи, над которыми работаешь.</span>
+                </div>
             </section>
         </div>
 
         <!-- DONE -->
-        <div class="col-12 col-md-4"
-             th:if="${selectedStatus == null or selectedStatus.name() == 'DONE'}">
+        <div class="board-column-wrap" th:if="${selectedStatus == null or selectedStatus.name() == 'DONE'}">
+            <section class="board-column column-done">
+                <header class="column-head">
+                    <div class="column-title-wrap">
+                        <span class="column-dot done"></span>
+                        <div>
+                            <h3 class="column-title">Выполнено</h3>
+                            <span class="column-subtitle">Уже сделано</span>
+                        </div>
+                    </div>
+                    <span class="column-count" th:text="${#lists.size(tasks.?[status.name() == 'DONE'])}">0</span>
+                </header>
 
-            <section class="board-column">
-
-                <h2 class="h5 mb-3">
-                    Выполнено
-                    <span class="badge text-bg-success"
-                          th:text="${doneCount}">
-                        0
-                    </span>
-                </h2>
-
-                <a class="task-card d-block p-3 mb-3 text-decoration-none"
-                   th:each="task : ${tasks}"
+                <a class="task-card task-card-done" th:each="task : ${tasks}"
                    th:if="${task.status.name() == 'DONE'}"
                    th:href="@{/tasks/{id}/edit(id=${task.id})}">
-
-                    <h3 class="h6 fw-bold"
-                        th:text="${task.title}">
-                        Название задачи
-                    </h3>
-
-                    <p class="task-description small mb-3"
-                       th:text="${task.description}">
-                        Описание задачи
-                    </p>
-
-                    <span class="badge text-bg-danger"
-                          th:text="${task.priority}">
-                        HIGH
-                    </span>
-
+                    <div class="task-card-top">
+                        <span class="task-priority"
+                              th:classappend="${task.priority.name() == 'HIGH'} ? ' priority-high' : (${task.priority.name() == 'MEDIUM'} ? ' priority-medium' : ' priority-low')"
+                              th:text="${task.priority.name() == 'HIGH' ? 'Высокий приоритет' : (task.priority.name() == 'MEDIUM' ? 'Средний приоритет' : 'Низкий приоритет')}">Средний приоритет</span>
+                        <span class="task-id" th:text="${'#' + task.id}">#1</span>
+                    </div>
+                    <h4 class="task-card-title" th:text="${task.title}">Название задачи</h4>
+                    <p class="task-description" th:if="${task.description != null and !#strings.isEmpty(task.description)}"
+                       th:text="${task.description}">Описание задачи</p>
+                    <div class="task-card-footer">
+                        <span class="task-deadline" th:if="${task.dueDate != null}"
+                              data-deadline th:attr="data-due-date=${task.dueDate}, data-task-done=${task.status.name() == 'DONE'}"
+                              th:title="${'Срок: ' + task.dueDate}">
+                            <i class="bi bi-calendar3"></i><span class="deadline-label" th:text="${task.dueDate}">2026-12-31</span>
+                        </span>
+                        <span class="task-deadline no-deadline" th:unless="${task.dueDate != null}">
+                            <i class="bi bi-calendar3"></i>Без срока
+                        </span>
+                        <span class="task-open">Открыть <i class="bi bi-arrow-up-right"></i></span>
+                    </div>
                 </a>
 
+                <div class="column-empty" th:if="${#lists.isEmpty(tasks.?[status.name() == 'DONE'])}">
+                    <span class="column-empty-icon"><i class="bi bi-check2-circle"></i></span>
+                    <strong>Пока нет готовых задач</strong>
+                    <span>Выполненные задачи будут собраны здесь.</span>
+                </div>
             </section>
         </div>
+    </section>
 
-    </div>
+    <section class="board-zero-state" th:if="${#lists.isEmpty(tasks) and totalTasks == 0}">
+        <div class="zero-state-art"><i class="bi bi-stars"></i></div>
+        <span class="section-eyebrow">НАЧНЁМ С МАЛЕНЬКОГО ШАГА</span>
+        <h2>Твоя доска пока чистая</h2>
+        <p>Добавь первую задачу — и у тебя появится место, где собирать планы и отмечать результаты.</p>
+        <a href="/tasks/new" class="btn-primary-app"><i class="bi bi-plus-lg"></i> Создать первую задачу</a>
+    </section>
 
+    <section class="board-zero-state search-zero-state" th:if="${#lists.isEmpty(tasks) and totalTasks > 0}">
+        <div class="zero-state-art"><i class="bi bi-search"></i></div>
+        <span class="section-eyebrow">НИЧЕГО НЕ НАШЛОСЬ</span>
+        <h2>Попробуем поискать иначе?</h2>
+        <p>По заданным параметрам задач нет. Измени фильтры или сбрось их, чтобы увидеть всю доску.</p>
+        <a href="/tasks" class="btn-primary-app"><i class="bi bi-arrow-counterclockwise"></i> Сбросить фильтры</a>
+    </section>
+
+    <footer class="app-footer">
+        <span class="footer-mark"><i class="bi bi-check2-square"></i></span>
+        Сделано для ясных мыслей и больших планов.
+    </footer>
 </main>
 
 </body>
 </html>
-
