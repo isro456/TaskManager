@@ -1,49 +1,140 @@
+
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Вход</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171b2e">
+    <title>Вход — taskflow</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+    <link th:href="@{/css/auth.css}" rel="stylesheet">
 </head>
-<body class="bg-dark text-light">
+<body>
 
-<div class="container min-vh-100 d-flex justify-content-center align-items-center">
-    <div class="card bg-secondary text-light p-4" style="width: 400px;">
-        <h2 class="text-center mb-4">Вход</h2>
-
-        <div th:if="${param.error}" class="alert alert-danger">
-            Неверный логин или пароль
+<nav class="app-navbar">
+    <div class="navbar-inner">
+        <a class="app-brand" th:href="@{/login}">
+            <span class="brand-mark"><i class="bi bi-check2-square"></i></span>
+            <span class="brand-name">taskflow</span>
+        </a>
+        <div class="nav-context">
+            Личное пространство
+            <span class="separator">/</span>
+            <strong>Вход</strong>
         </div>
-
-        <div th:if="${param.logout}" class="alert alert-success">
-            Вы вышли из аккаунта
-        </div>
-
-        <form th:action="@{/login}" method="post">
-            <div class="mb-3">
-                <label class="form-label">Логин</label>
-                <input type="text" name="username"
-                       class="form-control" placeholder="Введите логин" required>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Пароль</label>
-                <input type="password" name="password"
-                       class="form-control" placeholder="Введите пароль" required>
-            </div>
-
-            <button type="submit" class="btn btn-primary w-100">
-                Войти
-            </button>
-        </form>
-
-        <p class="text-center mt-3 mb-0">
-            Нет аккаунта?
-            <a th:href="@{/register}" class="text-light">Зарегистрироваться</a>
-        </p>
     </div>
-</div>
+</nav>
+
+<main class="auth-page">
+    <div class="auth-shell">
+
+        <aside class="auth-aside">
+            <div class="auth-aside-main">
+                <div class="auth-aside-icon">
+                    <i class="bi bi-stars"></i>
+                </div>
+
+                <div class="page-kicker">ТВОЁ ПРОСТРАНСТВО ДЛЯ ДЕЛ</div>
+
+                <h1>Меньше хаоса.<br>Больше движения.</h1>
+
+                <p class="auth-aside-text">
+                    Собирай планы в одном месте, следи за прогрессом
+                    и спокойно двигайся к результату.
+                </p>
+
+                <ul class="auth-benefits">
+                    <li><i class="bi bi-check-circle"></i> Все задачи в одном месте</li>
+                    <li><i class="bi bi-check-circle"></i> Понятный контроль прогресса</li>
+                    <li><i class="bi bi-check-circle"></i> Твой личный рабочий ритм</li>
+                </ul>
+            </div>
+
+            <div class="auth-aside-footer">
+                Хорошие результаты начинаются с маленьких шагов.
+            </div>
+
+            <div class="auth-orbit auth-orbit-one"></div>
+            <div class="auth-orbit auth-orbit-two"></div>
+        </aside>
+
+        <section class="auth-content">
+            <div class="auth-eyebrow">РАДЫ ВИДЕТЬ ТЕБЯ СНОВА</div>
+
+            <h2 class="auth-title">С возвращением.</h2>
+
+            <p class="auth-description">
+                Войди в аккаунт, чтобы продолжить работу со своими задачами.
+            </p>
+
+            <div th:if="${param.error}" class="auth-alert">
+                <i class="bi bi-exclamation-circle"></i>
+                <span>Неверный логин или пароль. Проверь данные и попробуй ещё раз.</span>
+            </div>
+
+            <div th:if="${param.logout}" class="auth-alert success">
+                <i class="bi bi-check-circle"></i>
+                <span>Ты успешно вышел из аккаунта.</span>
+            </div>
+
+            <form th:action="@{/login}" method="post" class="auth-form">
+
+                <div class="auth-field">
+                    <label for="username" class="auth-label">Логин</label>
+
+                    <div class="auth-input-wrap">
+                        <i class="bi bi-person"></i>
+                        <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                class="auth-input"
+                                placeholder="Твой логин"
+                                autocomplete="username"
+                                required
+                                autofocus>
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="password" class="auth-label">Пароль</label>
+
+                    <div class="auth-input-wrap">
+                        <i class="bi bi-lock"></i>
+                        <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                class="auth-input"
+                                placeholder="Твой пароль"
+                                autocomplete="current-password"
+                                required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary-app auth-submit">
+                    Войти в аккаунт
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Впервые в taskflow?
+                <a th:href="@{/register}">Создать аккаунт</a>
+            </p>
+
+            <div class="auth-bottom-note">
+                <i class="bi bi-shield-check"></i>
+                Твои планы ждут тебя.
+            </div>
+        </section>
+
+    </div>
+</main>
 
 </body>
 </html>

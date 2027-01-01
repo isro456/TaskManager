@@ -1,44 +1,138 @@
-<div th:if="${error}" class="alert alert-danger" th:text="${error}">
-</div>
+
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Регистрация</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171b2e">
+    <title>Регистрация — taskflow</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+    <link th:href="@{/css/auth.css}" rel="stylesheet">
 </head>
-<body class="bg-dark text-light">
+<body>
 
-<div class="container min-vh-100 d-flex justify-content-center align-items-center">
-    <div class="card bg-secondary text-light p-4" style="width: 400px;">
-        <h2 class="text-center mb-4">Регистрация</h2>
-
-        <form th:action="@{/register}" th:object="${user}" method="post">
-
-            <div class="mb-3">
-                <label class="form-label">Логин</label>
-                <input type="text" th:field="*{username}"
-                       class="form-control" placeholder="Введите логин" required>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Пароль</label>
-                <input type="password" th:field="*{password}"
-                       class="form-control" placeholder="Введите пароль" required>
-            </div>
-
-            <button type="submit" class="btn btn-primary w-100">
-                Зарегистрироваться
-            </button>
-        </form>
-
-        <p class="text-center mt-3 mb-0">
-            Уже есть аккаунт?
-            <a th:href="@{/login}" class="text-light">Войти</a>
-        </p>
+<nav class="app-navbar">
+    <div class="navbar-inner">
+        <a class="app-brand" th:href="@{/register}">
+            <span class="brand-mark"><i class="bi bi-check2-square"></i></span>
+            <span class="brand-name">taskflow</span>
+        </a>
+        <div class="nav-context">
+            Личное пространство
+            <span class="separator">/</span>
+            <strong>Регистрация</strong>
+        </div>
     </div>
-</div>
+</nav>
+
+<main class="auth-page">
+    <div class="auth-shell">
+
+        <aside class="auth-aside">
+            <div class="auth-aside-main">
+                <div class="auth-aside-icon">
+                    <i class="bi bi-rocket-takeoff"></i>
+                </div>
+
+                <div class="page-kicker">НАЧНИ С ОДНОЙ ЗАДАЧИ</div>
+
+                <h1>Твои планы.<br>Твой порядок.</h1>
+
+                <p class="auth-aside-text">
+                    Создай аккаунт и получи собственное пространство
+                    для планирования, работы и новых достижений.
+                </p>
+
+                <ul class="auth-benefits">
+                    <li><i class="bi bi-check-circle"></i> Персональная доска задач</li>
+                    <li><i class="bi bi-check-circle"></i> Удобные статусы и приоритеты</li>
+                    <li><i class="bi bi-check-circle"></i> Контроль своих результатов</li>
+                </ul>
+            </div>
+
+            <div class="auth-aside-footer">
+                Необязательно сделать всё сегодня. Достаточно начать.
+            </div>
+
+            <div class="auth-orbit auth-orbit-one"></div>
+            <div class="auth-orbit auth-orbit-two"></div>
+        </aside>
+
+        <section class="auth-content">
+            <div class="auth-eyebrow">НОВЫЙ АККАУНТ</div>
+
+            <h2 class="auth-title">Начнём?</h2>
+
+            <p class="auth-description">
+                Заполни данные ниже, чтобы создать своё пространство в taskflow.
+            </p>
+
+            <div th:if="${error}" class="auth-alert">
+                <i class="bi bi-exclamation-circle"></i>
+                <span th:text="${error}">Ошибка регистрации</span>
+            </div>
+
+            <form th:action="@{/register}"
+                  th:object="${user}"
+                  method="post"
+                  class="auth-form">
+
+                <div class="auth-field">
+                    <label for="username" class="auth-label">Логин</label>
+
+                    <div class="auth-input-wrap">
+                        <i class="bi bi-person"></i>
+                        <input
+                                type="text"
+                                id="username"
+                                th:field="*{username}"
+                                class="auth-input"
+                                placeholder="Придумай логин"
+                                autocomplete="username"
+                                required
+                                autofocus>
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="password" class="auth-label">Пароль</label>
+
+                    <div class="auth-input-wrap">
+                        <i class="bi bi-lock"></i>
+                        <input
+                                type="password"
+                                id="password"
+                                th:field="*{password}"
+                                class="auth-input"
+                                placeholder="Придумай пароль"
+                                autocomplete="new-password"
+                                required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary-app auth-submit">
+                    Создать аккаунт
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Уже есть аккаунт?
+                <a th:href="@{/login}">Войти</a>
+            </p>
+
+            <div class="auth-bottom-note">
+                <i class="bi bi-shield-check"></i>
+                Пароль сохраняется в защищённом виде.
+            </div>
+        </section>
+
+    </div>
+</main>
 
 </body>
 </html>
