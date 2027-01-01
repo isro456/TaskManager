@@ -15,11 +15,11 @@ public class UserService {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
+    public boolean usernameExists(String username) {
+        return userRepository.existsByUsername(username);
+    }
 
     public void save(User user) {
-        if(userRepository.existsByUsername(user.getUsername())) {
-            throw new RuntimeException("User with username " + user.getUsername() + " already exists. Короч братан сьеби ка нахуй");
-        }
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
     }

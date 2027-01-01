@@ -24,8 +24,14 @@ public class UserController {
         return "auth/register";
     }
 
-    @PostMapping
-    public String register(@ModelAttribute("user") User user) {
+    @PostMapping("/register")
+    public String register(@ModelAttribute("user") User user, Model model) {
+
+        if (userService.usernameExists(user.getUsername())) {
+            model.addAttribute("error", "Пользователь с таким логином уже существует");
+            return "auth/register";
+        }
+
         userService.save(user);
         return "redirect:/login";
     }
